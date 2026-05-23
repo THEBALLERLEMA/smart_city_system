@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manage Issues - Smart Nairobi</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+}
+
+/* HEADER */
+.header {
+    background: #1e293b;
+    padding: 15px;
+    text-align: center;
+    font-size: 20px;
+}
+
+/* CONTAINER */
+.container {
+    width: 90%;
+    margin: 20px auto;
+}
+
+/* CARD */
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    width: 45%;
+    padding: 10px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.add-btn {
+    background: #00d4ff;
+}
+
+.edit-btn {
+    background: orange;
+    color: white;
+}
+
+.delete-btn {
+    background: red;
+    color: white;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #334155;
+    text-align: left;
+}
+
+th {
+    background: #0ea5e9;
+}
+
+tr:hover {
+    background: #334155;
+}
+
+.back {
+    margin: 10px;
+    display: inline-block;
+    color: #00d4ff;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    ⚠️ Manage Issues - Smart Nairobi Admin System
+</div>
+
+<a class="back" href="admin.html">⬅ Back to Dashboard</a>
+
+<div class="container">
+
+<!-- ADD ISSUE -->
+<div class="card">
+    <h3>Report New Issue</h3>
+
+    <input type="text" id="issueDesc" placeholder="Issue Description">
+
+    <select id="issueType">
+        <option>Electricity</option>
+        <option>Parking Zone</option>
+        <option>Floods</option>
+        <option>Drainage</option>
+        <option>Traffic Jam</option>
+        <option>Insecurity</option>
+    </select>
+
+    <button class="add-btn" onclick="addIssue()">Add Issue</button>
+</div>
+
+<!-- ISSUE TABLE -->
+<div class="card">
+    <h3>Issue List</h3>
+
+    <table id="issueTable">
+        <tr>
+            <th>Issue</th>
+            <th>Type</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </table>
+
+</div>
+
+</div>
+
+<script>
+
+// LOAD ISSUES
+let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+// SAVE ISSUES
+function saveIssues(){
+    localStorage.setItem("issues", JSON.stringify(issues));
+}
+
+// ASSIGN EXPERTS AUTOMATICALLY
+function assign(type){
+    if(type === "Electricity") return "Kenya Power";
+    if(type === "Parking Zone") return "CPU / MEU / County Council + *647#";
+    if(type === "Floods") return "Nairobi Water & Sewerage Co.";
+    if(type === "Drainage") return "Nairobi Water & Sewerage Co.";
+    if(type === "Traffic Jam") return "Traffic Police";
+    if(type === "Insecurity") return "National Security Agencies";
+}
+
+// ADD ISSUE
+function addIssue(){
+    let desc = document.getElementById("issueDesc").value;
+    let type = document.getElementById("issueType").value;
+
+    if(desc === ""){
+        alert("Enter issue description");
+        return;
+    }
+
+    issues.push({
+        desc,
+        type,
+        assigned: assign(type),
+        status: "Pending"
+    });
+
+    saveIssues();
+    renderIssues();
+
+    document.getElementById("issueDesc").value = "";
+}
+
+// DISPLAY ISSUES
+function renderIssues(){
+    let table = document.getElementById("issueTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>Issue</th>
+            <th>Type</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    `;
+
+    issues.forEach((i, index)=>{
+        table.innerHTML += `
+        <tr>
+            <td>${i.desc}</td>
+            <td>${i.type}</td>
+            <td>${i.assigned}</td>
+            <td>
+                <select onchange="updateStatus(${index}, this.value)">
+                    <option ${i.status==="Pending"?"selected":""}>Pending</option>
+                    <option ${i.status==="Active"?"selected":""}>Active</option>
+                    <option ${i.status==="Resolved"?"selected":""}>Resolved</option>
+                </select>
+            </td>
+            <td>
+                <button class="edit-btn" onclick="editIssue(${index})">Edit</button>
+                <button class="delete-btn" onclick="deleteIssue(${index})">Delete</button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+// UPDATE STATUS
+function updateStatus(index, value){
+    issues[index].status = value;
+    saveIssues();
+}
+
+// DELETE ISSUE
+function deleteIssue(index){
+    issues.splice(index, 1);
+    saveIssues();
+    renderIssues();
+}
+
+// EDIT ISSUE
+function editIssue(index){
+    let newDesc = prompt("Edit Issue", issues[index].desc);
+    let newType = prompt("Edit Type", issues[index].type);
+
+    if(newDesc && newType){
+        issues[index].desc = newDesc;
+        issues[index].type = newType;
+        issues[index].assigned = assign(newType);
+        saveIssues();
+        renderIssues();
+    }
+}
+
+// INIT
+renderIssues();
+
+</script>
+<script>
+
+function loadIssues(){
+
+fetch("http://localhost/backend/get_issues.php", {
+
+    headers:{
+        "Authorization":localStorage.getItem("token")
+    }
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+    let table = document.getElementById("issuesTable");
+
+    data.forEach(issue=>{
+
+        table.innerHTML += `
+
+        <tr>
+
+            <td>${issue.id}</td>
+            <td>${issue.type}</td>
+            <td>${issue.description}</td>
+            <td>${issue.status}</td>
+
+        </tr>
+
+        `;
+
+    });
+
+});
+
+}
+
+loadIssues();
+
+</script>
+<script>
+
+function updateStatus(id,status){
+
+    fetch("http://localhost/backend/update_issue.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id,status})
+    })
+    .then(res=>res.json())
+    .then(d=>alert(d.message));
+}
+
+</script>
+</body>
+</html>

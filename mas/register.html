@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart City Register</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+    linear-gradient(rgba(15,23,42,0.8),
+    rgba(15,23,42,0.8)),
+    url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?q=80&w=1600&auto=format&fit=crop')
+    center/cover no-repeat;
+}
+
+.register-box{
+
+    width:420px;
+    background:rgba(30,41,59,0.95);
+
+    padding:40px;
+
+    border-radius:20px;
+
+    box-shadow:0 0 25px rgba(14,165,233,0.5);
+
+    color:white;
+}
+
+.register-box h1{
+
+    text-align:center;
+    margin-bottom:10px;
+    color:#0ea5e9;
+}
+
+.register-box p{
+    text-align:center;
+    margin-bottom:25px;
+    color:#cbd5e1;
+}
+
+.input-box{
+    margin-bottom:20px;
+}
+
+.input-box label{
+    display:block;
+    margin-bottom:8px;
+}
+
+.input-box input{
+
+    width:100%;
+    padding:14px;
+
+    border:none;
+    border-radius:10px;
+
+    background:#0f172a;
+    color:white;
+    font-size:15px;
+}
+
+.input-box input:focus{
+    outline:none;
+    border:2px solid #0ea5e9;
+}
+
+.register-btn{
+
+    width:100%;
+    padding:14px;
+
+    border:none;
+    border-radius:10px;
+
+    background:#0ea5e9;
+    color:white;
+
+    font-size:16px;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+.register-btn:hover{
+    background:#0284c7;
+    transform:scale(1.03);
+}
+
+.bottom-link{
+
+    text-align:center;
+    margin-top:20px;
+}
+
+.bottom-link a{
+    color:#0ea5e9;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.icon{
+    margin-right:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+<h1>🏙 Smart City</h1>
+
+<p>Create your citizen account</p>
+
+<div class="input-box">
+<label><i class="fa fa-user icon"></i>Full Name</label>
+<input type="text" id="name" placeholder="Enter Full Name">
+</div>
+
+<div class="input-box">
+<label><i class="fa fa-envelope icon"></i>Email Address</label>
+<input type="email" id="email" placeholder="Enter Email">
+</div>
+
+<div class="input-box">
+<label><i class="fa fa-lock icon"></i>Password</label>
+<input type="password" id="password" placeholder="Enter Password">
+</div>
+
+<button class="register-btn" onclick="register()">
+Create Account
+</button>
+
+<div class="bottom-link">
+Already have account?
+<a href="login.html">Login</a>
+</div>
+
+</div>
+
+<script>
+
+function register(){
+
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    if(name==="" || email==="" || password===""){
+
+        alert("Please fill all fields");
+        return;
+    }
+
+    fetch("http://localhost/backend/register.php", {
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            name:name,
+            email:email,
+            password:password
+        })
+
+    })
+
+    .then(res=>res.json())
+
+    .then(data=>{
+
+        if(data.message){
+
+            alert(data.message);
+
+            window.location="login.html";
+
+        }else{
+
+            alert(data.error);
+
+        }
+
+    });
+
+}
+
+</script>
+
+
+<script>
+    
+function signup(){
+
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("newEmail").value;
+    let password = document.getElementById("newPassword").value;
+
+    if(name === "" || email === "" || password === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    fetch("http://localhost/backend/register.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({name,email,password})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        alert(data.message || data.error);
+        showLogin();
+    });
+
+}
+</script>
+
+<script>
+    
+
+function register(){
+
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    fetch("http://localhost/backend/register.php", {
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            name:name,
+            email:email,
+            password:password
+        })
+
+    })
+
+    .then(res=>res.json())
+
+    .then(data=>{
+
+        alert(data.message || data.error);
+
+        if(data.message){
+
+            window.location.href = "http://localhost/mas/login.html";
+
+        }
+
+    });
+
+}
+
+</script>
+
+<script>
+function register(){
+
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    fetch("http://localhost/backend/register.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({name,email,password})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        alert(data.message || data.error);
+    });
+}
+</script>
+
+</body>
+</html>

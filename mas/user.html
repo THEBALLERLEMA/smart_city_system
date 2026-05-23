@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Nairobi | User Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    background: #0f172a;
+    color: white;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background: linear-gradient(180deg, #0ea5e9, #1e293b);
+    padding: 20px;
+    position: fixed;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 10px 0;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+/* MAIN */
+.main {
+    margin-left: 270px;
+    padding: 20px;
+    width: 100%;
+}
+
+/* CARDS */
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+h1 {
+    font-size: 28px;
+}
+
+p {
+    color: #cbd5e1;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Smart Nairobi</h2>
+
+    <!-- EXACT LINKS -->
+    <a href="user.html">🏠 Dashboard</a>
+    <a href="my_account.html">👤 My Account</a>
+    <a href="report_issue.html">⚠️ Report Issue</a>
+    <a href="view_status.html">📊 View Status</a>
+    <a href="community_updates.html">📰 Community Updates</a>
+    <a href="login.html">🚪 Logout</a>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="main">
+
+<div class="card">
+    <h1>Welcome to Smart Nairobi City System</h1>
+    <p>Report issues, track progress and stay updated with city operations in real time.</p>
+</div>
+
+<div class="card">
+    <h2>📌 Quick Overview</h2>
+    <p>✔ Electricity monitoring system</p>
+    <p>✔ Parking & traffic management</p>
+    <p>✔ Water & drainage reporting</p>
+    <p>✔ Security incident tracking</p>
+</div>
+
+<div class="card">
+    <h2>📊 System Status</h2>
+    <p>Active Users: 120+</p>
+    <p>Pending Issues: 35</p>
+    <p>Resolved Issues: 80+</p>
+</div>
+
+</div>
+<script>
+    let user = JSON.parse(localStorage.getItem("user"));
+
+fetch("http://localhost/backend/get_my_issues.php?user_id="+user.id)
+.then(res=>res.json())
+.then(data=>{
+    console.log(data);
+});
+</script>
+
+<script>
+function reportIssue(){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    let data = {
+        user_id: user.id,
+        type: document.getElementById("type").value,
+        description: document.getElementById("desc").value,
+        latitude: lat,
+        longitude: lng
+    };
+
+    fetch("http://localhost/backend/report_issue.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(data)
+    })
+    .then(res=>res.json())
+    .then(d=>alert(d.message));
+}
+</script>
+
+<script>
+function sendFeedback(){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+    let message = document.getElementById("feedback").value;
+
+    fetch("http://localhost/backend/send_feedback.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            user_id:user.id,
+            message:message
+        })
+    })
+    .then(res=>res.json())
+    .then(d=>alert(d.message));
+}
+</script>
+
+<script>
+function loadNotifications(){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    fetch("http://localhost/backend/get_notifications.php?user_id="+user.id)
+    .then(res=>res.json())
+    .then(data=>{
+
+        let count = document.getElementById("notifCount");
+        count.innerText = data.length;
+
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Status</title>
+<style>
+body{background:#0f172a;color:white;font-family:Segoe UI}
+table{width:90%;margin:30px auto;border-collapse:collapse}
+th,td{padding:10px;border:1px solid #334155}
+th{background:#0ea5e9}
+a{color:#0ea5e9;margin:20px;display:block;text-align:center}
+</style>
+</head>
+<body>
+
+<h2 style="text-align:center">📊 Issue Status</h2>
+
+<table id="table">
+<tr><th>Issue</th><th>Type</th><th>Status</th></tr>
+</table>
+
+<a href="user.html">⬅ Back Dashboard</a>
+
+<script>
+let issues=JSON.parse(localStorage.getItem("issues"))||[];
+
+let t=document.getElementById("table");
+
+issues.forEach(i=>{
+t.innerHTML+=`
+<tr>
+<td>${i.desc}</td>
+<td>${i.type}</td>
+<td>${i.status}</td>
+</tr>`;
+});
+</script>
+
+<script>
+function addComment(issue_id){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+    let comment = document.getElementById("comment").value;
+
+    fetch("http://localhost/backend/add_comment.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            issue_id:issue_id,
+            user_id:user.id,
+            comment:comment
+        })
+    })
+    .then(res=>res.json())
+    .then(d=>alert(d.message));
+}
+</script>
+</body>
+</html>

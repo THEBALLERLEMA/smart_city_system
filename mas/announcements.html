@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Announcements</title>
+
+<style>
+body {
+    margin:0;
+    font-family:Segoe UI;
+    background:#0f172a;
+    color:white;
+}
+
+.container {
+    width:90%;
+    margin:20px auto;
+}
+
+.card {
+    background:#1e293b;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+input, textarea, select {
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:none;
+    border-radius:5px;
+}
+
+textarea { height:100px; }
+
+button {
+    padding:10px;
+    width:100%;
+    background:#0ea5e9;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+
+ul { list-style:none; padding:0; }
+li { padding:10px; border-bottom:1px solid #334155; }
+
+a { color:#0ea5e9; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📢 Announcements & Community Engagement</h2>
+
+<a href="admin.html">⬅ Back Dashboard</a>
+
+<!-- GOVERNMENT / COMMUNITY UPDATES -->
+<div class="card">
+<h3>🏛 Government / Community Updates</h3>
+
+<textarea id="updateText" placeholder="Enter update..."></textarea>
+<button onclick="postUpdate()">Post Update</button>
+
+<ul id="updatesList"></ul>
+</div>
+
+<!-- EMERGENCY ALERT -->
+<div class="card">
+<h3>🚨 Emergency Alerts</h3>
+
+<textarea id="alertText" placeholder="Enter emergency alert..."></textarea>
+<button onclick="sendAlert()">Send Alert</button>
+</div>
+
+<!-- EVENT NOTIFICATIONS -->
+<div class="card">
+<h3>📅 Event Notifications</h3>
+
+<input type="text" id="eventText" placeholder="Enter event...">
+<button onclick="postEvent()">Post Event</button>
+
+<ul id="eventList"></ul>
+</div>
+
+<!-- COMMUNITY ENGAGEMENT -->
+<div class="card">
+<h3>💬 Community Engagement</h3>
+
+<textarea id="feedback" placeholder="Citizen feedback..."></textarea>
+<button onclick="addFeedback()">Submit Feedback</button>
+
+<ul id="feedbackList"></ul>
+</div>
+
+<!-- COMMENTS ON ISSUES -->
+<div class="card">
+<h3>📝 Comments on Issues</h3>
+
+<textarea id="comment" placeholder="Comment on issues..."></textarea>
+<button onclick="addComment()">Add Comment</button>
+
+<ul id="commentList"></ul>
+</div>
+
+</div>
+
+<script>
+
+/* LOAD DATA */
+let updates = JSON.parse(localStorage.getItem("updates")) || [];
+let events = JSON.parse(localStorage.getItem("events")) || [];
+let feedbacks = JSON.parse(localStorage.getItem("feedbacks")) || [];
+let comments = JSON.parse(localStorage.getItem("comments")) || [];
+
+/* GOVERNMENT UPDATES */
+function postUpdate(){
+    let text = document.getElementById("updateText").value;
+    if(text === "") return alert("Enter update");
+
+    updates.push(text);
+    localStorage.setItem("updates", JSON.stringify(updates));
+    renderUpdates();
+}
+
+/* EVENTS */
+function postEvent(){
+    let text = document.getElementById("eventText").value;
+    if(text === "") return alert("Enter event");
+
+    events.push(text);
+    localStorage.setItem("events", JSON.stringify(events));
+    renderEvents();
+}
+
+/* FEEDBACK */
+function addFeedback(){
+    let text = document.getElementById("feedback").value;
+    if(text === "") return alert("Enter feedback");
+
+    feedbacks.push(text);
+    localStorage.setItem("feedbacks", JSON.stringify(feedbacks));
+    renderFeedback();
+}
+
+/* COMMENTS */
+function addComment(){
+    let text = document.getElementById("comment").value;
+    if(text === "") return alert("Enter comment");
+
+    comments.push(text);
+    localStorage.setItem("comments", JSON.stringify(comments));
+    renderComments();
+}
+
+/* RENDER FUNCTIONS */
+function renderUpdates(){
+    let list = document.getElementById("updatesList");
+    list.innerHTML = "";
+    updates.forEach(u => list.innerHTML += `<li>${u}</li>`);
+}
+
+function renderEvents(){
+    let list = document.getElementById("eventList");
+    list.innerHTML = "";
+    events.forEach(e => list.innerHTML += `<li>${e}</li>`);
+}
+
+function renderFeedback(){
+    let list = document.getElementById("feedbackList");
+    list.innerHTML = "";
+    feedbacks.forEach(f => list.innerHTML += `<li>${f}</li>`);
+}
+
+function renderComments(){
+    let list = document.getElementById("commentList");
+    list.innerHTML = "";
+    comments.forEach(c => list.innerHTML += `<li>${c}</li>`);
+}
+
+/* EMERGENCY ALERT (SIMULATION) */
+function sendAlert(){
+    let alertText = document.getElementById("alertText").value;
+
+    if(alertText === "") return alert("Enter alert");
+
+    alert("🚨 Emergency Alert Sent to all users!");
+
+    // Simulated notification
+    localStorage.setItem("emergency", alertText);
+}
+
+/* INITIAL LOAD */
+renderUpdates();
+renderEvents();
+renderFeedback();
+renderComments();
+
+</script>
+
+<script>
+function loadAnnouncements(){
+
+    fetch("http://localhost/backend/get_announcements.php")
+    .then(res=>res.json())
+    .then(data=>{
+
+        let output = "";
+
+        data.forEach(a=>{
+            output += `<p><b>${a.title}</b>: ${a.message}</p>`;
+        });
+
+        document.getElementById("announcements").innerHTML = output;
+
+    });
+}
+</script>
+</body>
+</html>

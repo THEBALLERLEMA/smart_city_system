@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Updates</title>
+<style>
+body{background:#0f172a;color:white;font-family:Segoe UI}
+.container{width:70%;margin:50px auto;background:#1e293b;padding:20px;border-radius:10px}
+li{padding:10px;border-bottom:1px solid #334155}
+a{color:#0ea5e9}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>📰 Community Updates</h2>
+
+<ul>
+<li>Electricity restoration ongoing in Nairobi East</li>
+<li>Road repairs in CBD in progress</li>
+<li>Drainage maintenance scheduled this week</li>
+<li>Increased security patrols citywide</li>
+</ul>
+
+<br>
+<a href="user.html">⬅ Back Dashboard</a>
+</div>
+<script>
+function addComment(issue_id){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+    let comment = document.getElementById("comment").value;
+
+    fetch("http://localhost/backend/add_comment.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            issue_id:issue_id,
+            user_id:user.id,
+            comment:comment
+        })
+    })
+    .then(res=>res.json())
+    .then(d=>alert(d.message));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Account - My Issues</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+/* HEADER */
+.header{
+    background:#1e293b;
+    padding:15px;
+    text-align:center;
+    font-size:20px;
+}
+
+/* CONTAINER */
+.container{
+    padding:20px;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:#1e293b;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+th, td{
+    padding:12px;
+    text-align:left;
+}
+
+th{
+    background:#0ea5e9;
+}
+
+tr:nth-child(even){
+    background:#0f172a;
+}
+
+.status-pending{ color:orange; }
+.status-active{ color:#0ea5e9; }
+.status-resolved{ color:lime; }
+
+.back{
+    display:inline-block;
+    margin-top:15px;
+    color:#0ea5e9;
+    text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+👤 My Reported Issues
+</div>
+
+<div class="container">
+
+<table id="issueTable">
+<tr>
+<th>#</th>
+<th>Issue Type</th>
+<th>Description</th>
+<th>Status</th>
+<th>Location</th>
+</tr>
+</table>
+
+<a href="user.html" class="back">⬅ Back to Dashboard</a>
+
+</div>
+
+<script>
+
+/* GET CURRENT USER */
+let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+/* GET ALL ISSUES */
+let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+let table = document.getElementById("issueTable");
+
+let count = 1;
+
+/* FILTER ONLY USER'S ISSUES */
+issues.forEach(issue => {
+
+    if(currentUser && issue.email === currentUser.email){
+
+        let statusClass = "";
+
+        if(issue.status === "Pending") statusClass = "status-pending";
+        if(issue.status === "Active") statusClass = "status-active";
+        if(issue.status === "Resolved") statusClass = "status-resolved";
+
+        table.innerHTML += `
+        <tr>
+            <td>${count++}</td>
+            <td>${issue.type}</td>
+            <td>${issue.desc}</td>
+            <td class="${statusClass}">${issue.status}</td>
+            <td>${issue.lat ? issue.lat.toFixed(3) + ", " + issue.lng.toFixed(3) : "N/A"}</td>
+        </tr>
+        `;
+    }
+
+});
+
+/* IF NO ISSUES */
+if(count === 1){
+    table.innerHTML += `
+    <tr>
+        <td colspan="5" style="text-align:center;">No issues reported yet.</td>
+    </tr>
+    `;
+}
+
+</script>
+
+<script>
+
+function loadMyIssues(){
+
+fetch("http://localhost/backend/get_my_issues.php", {
+
+    headers:{
+        "Authorization":localStorage.getItem("token")
+    }
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+    let table = document.getElementById("myIssues");
+
+    data.forEach(issue=>{
+
+        table.innerHTML += `
+
+        <tr>
+
+            <td>${issue.type}</td>
+            <td>${issue.description}</td>
+            <td>${issue.status}</td>
+
+        </tr>
+
+        `;
+
+    });
+
+});
+
+}
+
+loadMyIssues();
+
+</script>
+
+</body>
+</html>

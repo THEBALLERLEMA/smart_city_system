@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Nairobi Admin Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #0f172a;
+    color: white;
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background: linear-gradient(180deg, #0ea5e9, #1e293b);
+    padding: 20px;
+    position: fixed;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 22px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+/* MAIN */
+.main {
+    margin-left: 260px;
+    width: 100%;
+    padding: 20px;
+}
+
+/* TOP BAR */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.topbar h1 {
+    font-size: 20px;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    background: #0ea5e9;
+}
+
+.card h3 {
+    font-size: 18px;
+}
+
+.card p {
+    font-size: 24px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* CHART SECTION */
+.chart-box {
+    margin-top: 30px;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+/* ACTIVITY */
+.activity {
+    margin-top: 20px;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.activity ul {
+    list-style: none;
+}
+
+.activity li {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="notificationBell" style="position:absolute;top:15px;right:20px;cursor:pointer;">
+🔔 <span id="notifCount" style="color:red;">0</span>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Smart Nairobi</h2>
+
+    <a href="#">🏠 Dashboard</a>
+    <a href="manage_users.html">👤 Manage Users</a>
+    <a href="manage_issues.html">⚠️ Manage Issues</a>
+    <a href="manage_reports.html">📋 Manage Reports</a>
+    <a href="announcements.html">📢 Announcements</a>
+    <a href="reports.html">📊 Reports & Analytics</a>
+    <a href="admin_map.html">🗺️ Live Map Dashboard</a>
+    <a href="login.html">🚪 Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome, Admin</p>
+</div>
+
+<!-- CARDS -->
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Users</h3>
+        <p>120</p>
+    </div>
+
+    <div class="card">
+        <h3>Total Issues</h3>
+        <p>85</p>
+    </div>
+
+    <div class="card">
+        <h3>Pending</h3>
+        <p>30</p>
+    </div>
+
+    <div class="card">
+        <h3>Resolved</h3>
+        <p>55</p>
+    </div>
+
+</div>
+
+<!-- CHART -->
+<div class="chart-box">
+    <h3>Issues Analytics</h3>
+    <canvas id="chart"></canvas>
+</div>
+
+<!-- ACTIVITY -->
+<div class="activity">
+    <h3>Recent Activity</h3>
+    <ul>
+        <li>✔ Electricity issue assigned to Kenya Power</li>
+        <li>✔ Flood report sent to Nairobi Water Company</li>
+        <li>✔ Traffic issue resolved by Police Unit</li>
+        <li>✔ New user registered</li>
+    </ul>
+</div>
+
+</div>
+
+<script>
+const ctx = document.getElementById('chart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Electricity','Parking','Floods','Traffic','Security'],
+        datasets: [{
+            label: 'Issues Distribution',
+            data: [12, 19, 8, 15, 10],
+            backgroundColor: '#0ea5e9'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+
+<!-- YOUR PAGE CONTENT ABOVE -->
+
+<!-- 🔔 NOTIFICATION SCRIPT (PLACE IT HERE) -->
+<script>
+
+let lastIssues = JSON.parse(localStorage.getItem("issues")) || [];
+
+setInterval(() => {
+
+    let currentIssues = JSON.parse(localStorage.getItem("issues")) || [];
+
+    /* NEW ISSUE DETECTED */
+    if(currentIssues.length > lastIssues.length){
+
+        showNotification("📢 New issue reported!");
+
+    }
+
+    /* STATUS CHANGE DETECTED */
+    currentIssues.forEach((issue, index) => {
+
+        if(lastIssues[index] && lastIssues[index].status !== issue.status){
+
+            showNotification("🔄 Issue updated: " + issue.status);
+
+        }
+    });
+
+    lastIssues = currentIssues;
+
+}, 3000);
+
+/* NOTIFICATION FUNCTION */
+function showNotification(message){
+
+    let count = document.getElementById("notifCount");
+    count.innerText = parseInt(count.innerText) + 1;
+
+    /* POPUP */
+    alert(message);
+}
+
+fetch("http://localhost/backend/get_issues.php")
+.then(res=>res.json())
+.then(data=>{
+    console.log(data);
+});
+</script>
+</script>
+
+<script>
+function loadIssues(){
+
+    fetch("http://localhost/backend/get_issues.php")
+    .then(res=>res.json())
+    .then(data=>{
+
+        let output = "";
+
+        data.forEach(issue=>{
+            output += `
+            <tr>
+                <td>${issue.id}</td>
+                <td>${issue.issue_type}</td>
+                <td>${issue.status}</td>
+                <td>
+                    <button onclick="updateStatus(${issue.id},'Active')">Active</button>
+                    <button onclick="updateStatus(${issue.id},'Resolved')">Resolve</button>
+                </td>
+            </tr>`;
+        });
+
+        document.getElementById("issues").innerHTML = output;
+
+    });
+}
+</script>
+
+<script>
+function updateStatus(id,status){
+
+    fetch("http://localhost/backend/update_issue.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id,status})
+    })
+    .then(res=>res.json())
+    .then(d=>{
+        alert(d.message);
+        loadIssues();
+    });
+}
+</script>
+<script>
+function loadProviders(){
+
+    fetch("http://localhost/backend/get_providers.php")
+    .then(res=>res.json())
+    .then(data=>{
+        console.log(data);
+    });
+}
+</script>
+<script>
+function loadNotifications(){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    fetch("http://localhost/backend/get_notifications.php?user_id="+user.id)
+    .then(res=>res.json())
+    .then(data=>{
+
+        let count = document.getElementById("notifCount");
+        count.innerText = data.length;
+
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reports & Analytics - Smart Nairobi</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+}
+
+/* HEADER */
+.header {
+    background: #1e293b;
+    padding: 15px;
+    text-align: center;
+    font-size: 20px;
+}
+
+/* CONTAINER */
+.container {
+    width: 90%;
+    margin: 20px auto;
+}
+
+/* CARDS */
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+/* BUTTONS */
+button {
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 5px;
+}
+
+.pdf-btn {
+    background: red;
+    color: white;
+}
+
+.csv-btn {
+    background: green;
+    color: white;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #334155;
+}
+
+th {
+    background: #0ea5e9;
+}
+
+.back {
+    margin: 10px;
+    display: inline-block;
+    color: #00d4ff;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    📊 Reports & Analytics - Smart Nairobi System
+</div>
+
+<a class="back" href="admin.html">⬅ Back to Dashboard</a>
+
+<div class="container">
+
+<!-- CHART -->
+<div class="card">
+    <h3>Issues Analytics</h3>
+    <canvas id="chart"></canvas>
+</div>
+
+<!-- SUMMARY TABLE -->
+<div class="card">
+    <h3>Issues Summary Report</h3>
+
+    <table id="reportTable">
+        <tr>
+            <th>Issue</th>
+            <th>Type</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+        </tr>
+    </table>
+</div>
+
+<!-- EXPORT -->
+<div class="card">
+    <h3>Export Reports</h3>
+
+    <button class="pdf-btn" onclick="downloadPDF()">Export PDF</button>
+    <button class="csv-btn" onclick="downloadCSV()">Export Spreadsheet</button>
+</div>
+
+</div>
+
+<script>
+
+// LOAD ISSUES FROM STORAGE
+let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+/* RENDER TABLE */
+function renderTable(){
+    let table = document.getElementById("reportTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>Issue</th>
+            <th>Type</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+        </tr>
+    `;
+
+    issues.forEach(i=>{
+        table.innerHTML += `
+        <tr>
+            <td>${i.desc}</td>
+            <td>${i.type}</td>
+            <td>${i.assigned}</td>
+            <td>${i.status}</td>
+        </tr>
+        `;
+    });
+}
+
+/* CHART */
+function loadChart(){
+    let counts = {
+        Electricity:0,
+        "Parking Zone":0,
+        Floods:0,
+        Drainage:0,
+        "Traffic Jam":0,
+        Insecurity:0
+    };
+
+    issues.forEach(i=>{
+        if(counts[i.type] !== undefined){
+            counts[i.type]++;
+        }
+    });
+
+    new Chart(document.getElementById("chart"), {
+        type: "bar",
+        data: {
+            labels: Object.keys(counts),
+            datasets: [{
+                label: "Issues Count",
+                data: Object.values(counts),
+                backgroundColor: "#0ea5e9"
+            }]
+        }
+    });
+}
+
+/* PDF EXPORT */
+function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    let doc = new jsPDF();
+
+    doc.text("Smart Nairobi Issues Report", 10, 10);
+
+    let y = 20;
+
+    issues.forEach(i=>{
+        doc.text(`${i.desc} | ${i.type} | ${i.assigned} | ${i.status}`, 10, y);
+        y += 10;
+    });
+
+    doc.save("report.pdf");
+}
+
+/* CSV EXPORT */
+function downloadCSV(){
+    let csv = "Issue,Type,Assigned To,Status\n";
+
+    issues.forEach(i=>{
+        csv += `${i.desc},${i.type},${i.assigned},${i.status}\n`;
+    });
+
+    let blob = new Blob([csv], {type:"text/csv"});
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "report.csv";
+    link.click();
+}
+
+/* INIT */
+renderTable();
+loadChart();
+
+</script>
+
+<script>
+
+fetch("http://localhost/backend/analytics.php", {
+
+headers:{
+    "Authorization":localStorage.getItem("token")
+}
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("totalUsers").innerText = data.totalUsers;
+document.getElementById("totalIssues").innerText = data.totalIssues;
+document.getElementById("pending").innerText = data.pending;
+document.getElementById("active").innerText = data.active;
+document.getElementById("resolved").innerText = data.resolved;
+
+});
+
+</script>
+
+<script>
+function loadMyIssues(){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    fetch("http://localhost/backend/get_my_issues.php?user_id="+user.id)
+    .then(res=>res.json())
+    .then(data=>{
+
+        let output = "";
+
+        data.forEach(issue=>{
+            output += `
+                <tr>
+                    <td>${issue.id}</td>
+                    <td>${issue.issue_type}</td>
+                    <td>${issue.status}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("myIssues").innerHTML = output;
+
+    });
+}
+</script>
+
+</body>
+</html>

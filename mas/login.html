@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Smart Nairobi</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    height: 100vh;
+    background: url('https://images.unsplash.com/photo-1596005554384-d293674c91d7?auto=format&fit=crop&w=1920&q=80') no-repeat center/cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: rgba(0,0,0,0.75);
+    padding: 30px;
+    border-radius: 10px;
+    width: 350px;
+    color: white;
+    text-align: center;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #00d4ff;
+    border: none;
+    cursor: pointer;
+}
+
+.toggle {
+    margin-top: 10px;
+    color: #00d4ff;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="login">
+    <h2>Login</h2>
+
+    <select id="role">
+        <option value="">Login as...</option>
+        <option value="admin">Admin</option>
+        <option value="user">User</option>
+    </select>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <p class="toggle" onclick="showSignup()">Create Account</p>
+</div>
+
+<!-- SIGNUP -->
+<div id="signup" class="hidden">
+    <h2>Sign Up</h2>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="newEmail" placeholder="Email">
+    <input type="password" id="newPassword" placeholder="Password">
+
+    <button onclick="signup()">Sign Up</button>
+
+    <p class="toggle" onclick="showLogin()">Back to Login</p>
+</div>
+
+<p style="margin-top:10px;">
+    <a href="#" onclick="showForgotPassword()" style="color:#00d4ff;">
+        Forgot Password?
+    </a>
+</p>
+
+</div>
+
+<!-- FORGOT PASSWORD POPUP -->
+<div id="forgotBox" style="
+display:none;
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.3);
+">
+
+    <h3>Recover Password</h3>
+
+    <input type="email" id="recoverEmail" placeholder="Enter your email">
+
+    <br><br>
+
+    <button onclick="recoverPassword()">Send Password</button>
+    <button onclick="closeForgot()">Close</button>
+
+</div>
+
+<script>
+
+// ================= LOGIN =================
+function login(){
+
+    let role = document.getElementById("role").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    if(role === ""){
+        alert("Please select role");
+        return;
+    }
+
+    fetch("http://localhost/backend/login.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({email,password,role})
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        console.log("SERVER RESPONSE:", data);
+
+        if(data.user){
+
+            localStorage.setItem("user", JSON.stringify(data.user));
+
+            if(data.user.role === "admin"){
+                window.location.href = "admin.html";
+            } else {
+                window.location.href = "user.html";
+            }
+
+        } else {
+            alert(data.error || "Login failed");
+        }
+
+    })
+    .catch(err => console.error("LOGIN ERROR:", err));
+}
+
+
+// ================= SWITCH FORMS =================
+function showSignup(){
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("signup").classList.remove("hidden");
+}
+
+function showLogin(){
+    document.getElementById("signup").classList.add("hidden");
+    document.getElementById("login").classList.remove("hidden");
+}
+
+
+// ================= SIGNUP (LOCAL STORAGE) =================
+function signup(){
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("newEmail").value;
+    let password = document.getElementById("newPassword").value;
+
+    if(name === "" || email === "" || password === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    localStorage.setItem(email, JSON.stringify({name,email,password}));
+
+    alert("Account created successfully!");
+    showLogin();
+}
+
+
+// ================= FORGOT PASSWORD =================
+function showForgotPassword(){
+    document.getElementById("forgotBox").style.display = "block";
+}
+
+function closeForgot(){
+    document.getElementById("forgotBox").style.display = "none";
+}
+
+function recoverPassword(){
+
+    let email = document.getElementById("recoverEmail").value;
+
+    fetch("http://localhost/backend/forgot_password.php",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({email})
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        console.log("SERVER RESPONSE:", data);
+
+        if(data.error){
+            alert(data.error);
+        } else {
+            alert("Password recovery successful (check email or system response)");
+            closeForgot();
+        }
+
+    })
+    .catch(err => console.error("RECOVER ERROR:", err));
+}
+
+</script>
+
+</body>
+</html>

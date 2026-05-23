@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Nairobi AI Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+body {
+    margin:0;
+    font-family:'Segoe UI';
+    background:#0f172a;
+    color:white;
+}
+
+.header {
+    background:#1e293b;
+    padding:15px;
+    text-align:center;
+}
+
+.controls {
+    background:#1e293b;
+    padding:10px;
+    text-align:center;
+}
+
+button {
+    padding:8px 12px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+#map {
+    height:85vh;
+}
+
+.back {
+    position:absolute;
+    top:15px;
+    left:15px;
+    background:#0ea5e9;
+    padding:10px;
+    color:white;
+    text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+🧠 Smart Nairobi AI Map Dashboard
+</div>
+
+<a href="admin.html" class="back">⬅ Back</a>
+
+<div class="controls">
+<button onclick="loadMarkers()">📍 Show Issues</button>
+<button onclick="showHeatmap()">🔥 Show Heatmap</button>
+<button onclick="autoAssign()">⚡ Auto Assign Providers</button>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<script>
+
+let map = L.map('map').setView([-1.286389, 36.817223], 13);
+let markersLayer = L.layerGroup().addTo(map);
+let heatLayer;
+
+/* TILE */
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+/* SERVICE PROVIDERS (NAIROBI COORDINATES) */
+const providers = [
+    {name:"Kenya Power", lat:-1.2921, lng:36.8219},
+    {name:"Parking Unit", lat:-1.2833, lng:36.8167},
+    {name:"Water Company", lat:-1.3000, lng:36.8200},
+    {name:"Traffic Police", lat:-1.2700, lng:36.8000},
+    {name:"Security Agencies", lat:-1.2900, lng:36.8300}
+];
+
+/* LOAD MARKERS */
+function loadMarkers(){
+
+    markersLayer.clearLayers();
+
+    let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+    issues.forEach(issue => {
+
+        if(!issue.lat) return;
+
+        let marker = L.marker([issue.lat, issue.lng]).addTo(markersLayer);
+
+        marker.bindPopup(`
+            <b>${issue.type}</b><br>
+            ${issue.desc}<br>
+            Status: ${issue.status}<br>
+            Provider: ${issue.provider || "Not Assigned"}
+        `);
+    });
+}
+
+/* HEATMAP */
+function showHeatmap(){
+
+    if(heatLayer){
+        map.removeLayer(heatLayer);
+    }
+
+    let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+    let heatData = [];
+
+    issues.forEach(i=>{
+        if(i.lat){
+            heatData.push([i.lat, i.lng, 1]);
+        }
+    });
+
+    heatLayer = L.heatLayer(heatData, {
+        radius:25,
+        blur:15
+    }).addTo(map);
+}
+
+/* DISTANCE (HAVERSINE) */
+function getDistance(lat1, lon1, lat2, lon2){
+
+    let R = 6371; // km
+    let dLat = (lat2-lat1) * Math.PI/180;
+    let dLon = (lon2-lon1) * Math.PI/180;
+
+    let a =
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+
+    let c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+    return R * c;
+}
+
+/* AUTO ASSIGN */
+function autoAssign(){
+
+    let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+    issues.forEach(issue => {
+
+        if(!issue.lat) return;
+
+        let closest = null;
+        let minDistance = Infinity;
+
+        providers.forEach(p => {
+
+            let d = getDistance(issue.lat, issue.lng, p.lat, p.lng);
+
+            if(d < minDistance){
+                minDistance = d;
+                closest = p;
+            }
+        });
+
+        if(closest){
+            issue.provider = closest.name;
+            issue.status = "Active";
+        }
+    });
+
+    localStorage.setItem("issues", JSON.stringify(issues));
+
+    alert("⚡ Auto assignment completed!");
+    loadMarkers();
+}
+
+/* INITIAL */
+setInterval(()=> {
+    loadMarkers();
+}, 3000);
+</script>
+
+</body>
+</html>

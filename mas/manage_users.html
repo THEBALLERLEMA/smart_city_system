@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manage Users - Smart Nairobi</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+}
+
+/* HEADER */
+.header {
+    background: #1e293b;
+    padding: 15px;
+    text-align: center;
+    font-size: 20px;
+}
+
+/* CONTAINER */
+.container {
+    width: 90%;
+    margin: 20px auto;
+}
+
+/* FORM */
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 40%;
+    padding: 10px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.add-btn {
+    background: #00d4ff;
+}
+
+.edit-btn {
+    background: orange;
+    color: white;
+}
+
+.delete-btn {
+    background: red;
+    color: white;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #334155;
+    text-align: left;
+}
+
+th {
+    background: #0ea5e9;
+}
+
+tr:hover {
+    background: #334155;
+}
+
+.back {
+    margin: 10px;
+    display: inline-block;
+    color: #00d4ff;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    👤 Manage Users - Smart Nairobi Admin System
+</div>
+
+<a class="back" href="admin.html">⬅ Back to Dashboard</a>
+
+<div class="container">
+
+<!-- ADD USER -->
+<div class="card">
+    <h3>Add New User</h3>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+
+    <button class="add-btn" onclick="addUser()">Add User</button>
+</div>
+
+<!-- USERS TABLE -->
+<div class="card">
+    <h3>User List</h3>
+
+    <table id="userTable">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </tr>
+    </table>
+
+</div>
+
+</div>
+
+<script>
+
+// LOAD USERS FROM STORAGE
+let users = JSON.parse(localStorage.getItem("users")) || [];
+
+// SAVE USERS
+function saveUsers(){
+    localStorage.setItem("users", JSON.stringify(users));
+}
+
+// ADD USER
+function addUser(){
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+
+    if(name === "" || email === ""){
+        alert("Fill all fields");
+        return;
+    }
+
+    users.push({name, email});
+    saveUsers();
+    renderUsers();
+
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+}
+
+// DISPLAY USERS
+function renderUsers(){
+    let table = document.getElementById("userTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </tr>
+    `;
+
+    users.forEach((u, index) => {
+        table.innerHTML += `
+        <tr>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>
+                <button class="edit-btn" onclick="editUser(${index})">Edit</button>
+                <button class="delete-btn" onclick="deleteUser(${index})">Delete</button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+// DELETE USER
+function deleteUser(index){
+    users.splice(index, 1);
+    saveUsers();
+    renderUsers();
+}
+
+// EDIT USER
+function editUser(index){
+    let newName = prompt("Edit Name", users[index].name);
+    let newEmail = prompt("Edit Email", users[index].email);
+
+    if(newName && newEmail){
+        users[index].name = newName;
+        users[index].email = newEmail;
+        saveUsers();
+        renderUsers();
+    }
+}
+
+// INITIAL LOAD
+renderUsers();
+
+</script>
+
+<script>
+
+function loadUsers(){
+
+fetch("http://localhost/backend/manage_users.php", {
+
+    headers:{
+        "Authorization":localStorage.getItem("token")
+    }
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+    let table = document.getElementById("usersTable");
+
+    data.forEach(user=>{
+
+        table.innerHTML += `
+
+        <tr>
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.role}</td>
+        </tr>
+
+        `;
+
+    });
+
+});
+
+}
+
+loadUsers();
+
+</script>
+
+</body>
+</html>
